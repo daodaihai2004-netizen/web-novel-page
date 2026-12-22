@@ -1,0 +1,32 @@
+{
+  "brand": {
+    "name": "Tiệm Chữ Đêm",
+    "slogan": "Đọc chậm, dịch kỹ",
+    "schedule": "Chưa có lịch hẹn chương mới. Quay lại sau nhé!",
+    "discord": "",
+    "donate": ""
+  },
+  "novels": [
+    {
+      "id": "demo-1",
+      "title": "Bản Nháp Mùa Mưa",
+      "status": "Ongoing",
+      "genres": ["Đời thường", "Tâm lý"],
+      "rating": 4.9,
+      "ratingCount": 12,
+      "views": 1420,
+      "bookmarks": 85,
+      "cover": "",
+      "updatedAt": "2026-12-20T18:00:00Z",
+      "summary": "Những mảnh ký ức nhỏ ghép lại sau giờ làm trong một căn phòng trọ nhiều gió.",
+      "chapters": [
+        {
+          "id": "ch-1",
+          "title": "Chương 1: Tiếng gõ cửa lúc 1 giờ sáng",
+          "publishedAt": "2026-12-20T18:00:00Z",
+          "content": "Mưa Hà Nội gõ đều lên mái tôn.\n\nBạn có thể sửa chương này hoặc thêm truyện mới trực tiếp trong Admin CMS, sau đó bấm Xuất novels.json để đẩy lên GitHub."
+        }
+      ]
+    }
+  ]
+}
