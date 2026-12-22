@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tiệm Chữ Đêm — Đọc chậm, dịch kỹ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #111318;
+      --surface: #181c24;
+      --surface-2: #202631;
+      --text: #ece8e1;
+      --muted: #a3a8b4;
+      --accent: #e5a95e;
+      --accent-2: #7ca982;
+      --danger: #d96b6b;
+      --border: rgba(236, 232, 225, 0.11);
+      --reader-bg: #12151b;
+      --reader-text: #e8e3da;
+      --reader-font: 'Lora', Georgia, serif;
+      --reader-size: 18px;
+      --reader-lh: 1.85;
+    }
+    html[data-theme="light"] {
+      --bg: #f6f3ed;
+      --surface: #ffffff;
+      --surface-2: #eee9df;
+      --text: #1c2026;
+      --muted: #5d6470;
+      --accent: #b87424;
+      --accent-2: #4f7b56;
+      --border: rgba(28, 32, 38, 0.12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+    }
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 16px 64px; }
+
+    /* Header */
+    header {
+      position: sticky; top: 0; z-index: 30;
+      backdrop-filter: blur(12px);
+      background: color-mix(in srgb, var(--bg) 86%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 1100px; margin: 0 auto; padding: 12px 16px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .brand-title { font-family: 'Lora', serif; font-weight: 700; font-size: 18px; }
+    .brand-sub { font-size: 11px; color: var(--muted); }
+    .search-box {
+      flex: 1; max-width: 340px; margin-left: auto;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 999px; padding: 7px 14px; font-size: 13px;
+    }
+    .btn {
+      border: 1px solid var(--border); background: var(--surface);
+      border-radius: 10px; padding: 8px 12px; font-size: 13px; cursor: pointer;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn-accent {
+      background: var(--accent); color: #16130e; border-color: var(--accent); font-weight: 600;
+    }
+    .btn-danger { border-color: rgba(217,107,107,0.45); color: var(--danger); }
+
+    /* Hero */
+    .hero {
+      margin-top: 20px;
+      display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      padding: 24px; align-items: center;
+    }
+    @media (max-width: 780px) { .hero { grid-template-columns: 1fr; } .search-box { display: none; } }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase;
+      padding: 4px 10px; border-radius: 999px;
+      background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent);
+    }
+    .hero h1 { font-family: 'Lora', serif; font-size: clamp(24px, 4vw, 38px); margin: 10px 0 8px; line-height: 1.2; }
+    .hero p { color: var(--muted); margin: 0 0 16px; font-size: 14px; }
+    .hero-cover {
+      aspect-ratio: 3 / 4; max-height: 290px; width: 100%; object-fit: cover;
+      border-radius: 14px; border: 1px solid var(--border); background: var(--surface-2);
+    }
+
+    /* Filter & Grid */
+    .section-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; margin: 28px 0 14px;
+    }
+    .section-head h2 { font-family: 'Lora', serif; font-size: 21px; margin: 0; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      padding: 6px 12px; border-radius: 999px; font-size: 12px;
+      border: 1px solid var(--border); background: var(--surface); cursor: pointer;
+    }
+    .chip.active { background: var(--accent); color: #16130e; border-color: var(--accent); font-weight: 600; }
+
+    .grid-2 { display: grid; grid-template-columns: 1.6fr 1fr; gap: 20px; }
+    @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .novel-card {
+      display: flex; gap: 14px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px; margin-bottom: 12px; cursor: pointer;
+    }
+    .novel-card:hover { border-color: var(--accent); }
+    .cover-box {
+      width: 76px; height: 108px; flex-shrink: 0; border-radius: 10px;
+      overflow: hidden; background: var(--surface-2); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Lora', serif; font-size: 12px; color: var(--muted); text-align: center; padding: 6px;
+    }
+    .cover-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .novel-title { font-family: 'Lora', serif; font-weight: 700; font-size: 16px; margin: 0 0 4px; }
+    .novel-meta { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+    .chapter-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .ch-pill {
+      font-size: 11px; padding: 4px 9px; border-radius: 8px;
+      background: var(--surface-2); border: 1px solid var(--border); cursor: pointer;
+    }
+    .ch-pill:hover { border-color: var(--accent); }
+
+    .panel {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px; margin-bottom: 16px;
+    }
+    .rank-row {
+      display: flex; gap: 10px; align-items: center; padding: 8px 0;
+      border-bottom: 1px solid var(--border); cursor: pointer;
+    }
+    .rank-row:last-child { border-bottom: 0; }
+    .rank-num { font-family: 'Lora', serif; font-size: 20px; font-weight: 700; color: var(--accent); width: 28px; }
+
+    /* Reader */
+    .progress-bar {
+      position: fixed; top: 0; left: 0; height: 3px; width: 0%;
+      background: var(--accent); z-index: 60;
+    }
+    .reader-box {
+      max-width: 740px; margin: 24px auto 0;
+      background: var(--reader-bg); color: var(--reader-text);
+      border: 1px solid var(--border); border-radius: 18px; padding: 28px 22px;
+      font-family: var(--reader-font); font-size: var(--reader-size); line-height: var(--reader-lh);
+      white-space: pre-wrap;
+    }
+    .reader-controls {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px; margin-top: 16px; font-size: 13px;
+    }
+
+    /* Admin */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 680px) { .form-grid { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    input[type="text"], input[type="url"], textarea, select {
+      width: 100%; background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 11px; font-size: 13px;
+    }
+    textarea { min-height: 110px; resize: vertical; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .badge-src { font-size: 12px; color: var(--accent-2); }
+    footer {
+      margin-top: 48px; padding: 24px 0; border-top: 1px solid var(--border);
+      color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+  <header>
+    <div class="header-inner">
+      <div class="brand" onclick="navigate('home')">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+          <circle cx="16" cy="16" r="15" fill="#202631" stroke="#e5a95e" stroke-width="1.5"/>
+          <path d="M20 8a8.5 8.5 0 1 0 3.5 16.2A7.5 7.5 0 0 1 20 8Z" fill="#e5a95e"/>
+        </svg>
+        <div>
+          <div class="brand-title" id="headerBrandName">Tiệm Chữ Đêm</div>
+          <div class="brand-sub" id="headerBrandSlogan">Đọc chậm, dịch kỹ</div>
+        </div>
+      </div>
+      <input class="search-box" id="searchInput" type="text" placeholder="Tìm tên truyện, thể loại..." oninput="state.search = this.value; render();" />
+      <button class="btn" onclick="toggleTheme()">Sáng/Tối</button>
+      <button class="btn btn-accent" onclick="navigate('admin')">Admin CMS</button>
+    </div>
+  </header>
+
+  <main class="container" id="app"></main>
+
+  <footer class="container">
+    <div><strong id="footerBrandName">Tiệm Chữ Đêm</strong> — Lưu nháp localStorage & đồng bộ <code>data/novels.json</code>.</div>
+    <div id="footerLinks"></div>
+  </footer>
+
+  <script>
+    const STORAGE_KEY = 'tiem_chu_dem_data_v1';
+    const REPO_DATA_URL = './data/novels.json';
+
+    const DEFAULT_DATA = {
+      brand: {
+        name: 'Tiệm Chữ Đêm',
+        slogan: 'Đọc chậm, dịch kỹ',
+        schedule: 'Chưa có lịch hẹn chương mới. Quay lại sau nhé!',
+        discord: '',
+        donate: ''
+      },
+      novels: [
+        {
+          id: 'demo-1',
+          title: 'Bản Nháp Mùa Mưa',
+          status: 'Ongoing',
+          genres: ['Đời thường', 'Tâm lý'],
+          rating: 4.9,
+          ratingCount: 12,
+          views: 1420,
+          bookmarks: 85,
+          cover: '',
+          updatedAt: '2026-12-20T18:00:00Z',
+          summary: 'Những mảnh ký ức nhỏ ghép lại sau giờ làm trong một căn phòng trọ nhiều gió.',
+          chapters: [
+            {
+              id: 'ch-1',
+              title: 'Chương 1: Tiếng gõ cửa lúc 1 giờ sáng',
+              publishedAt: '2026-12-20T18:00:00Z',
+              content: 'Mưa Hà Nội gõ đều lên mái tôn.\n\nBạn có thể sửa chương này hoặc thêm truyện mới trực tiếp trong Admin CMS, sau đó bấm Xuất novels.json để đẩy lên GitHub.'
+            }
+          ]
+        }
+      ]
+    };
+
+    const state = {
+      view: 'home',
+      novelId: null,
+      chapterId: null,
+      genre: 'Tất cả',
+      rankPeriod: 'TOTAL',
+      search: '',
+      adminTab: 'novels',
+      editNovelId: null,
+      dataSource: 'default',
+      reader: { bg: '#12151b', text: '#e8e3da', size: 18, serif: true }
+    };
+
+    let appData = structuredClone(DEFAULT_DATA);
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      html.dataset.theme = html.dataset.theme === 'dark' ? 'light' : 'dark';
+    }
+
+    function saveLocal() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+    }
+
+    async function loadAppData(forceFromRepo = false) {
+      if (!forceFromRepo) {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          try {
+            appData = JSON.parse(raw);
+            state.dataSource = 'local';
+            return;
+          } catch {}
+        }
+      }
+      try {
+        const res = await fetch(`${REPO_DATA_URL}?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(res.status);
+        appData = await res.json();
+        saveLocal();
+        state.dataSource = 'repo';
+      } catch {
+        appData = structuredClone(DEFAULT_DATA);
+        state.dataSource = 'default';
+      }
+    }
+
+    function exportNovelsJson() {
+      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'novels.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    async function resetToRepoData() {
+      if (!confirm('Bỏ bản nháp trên máy này và nạp lại từ data/novels.json?')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      await loadAppData(true);
+      render();
+      alert('Đã đồng bộ lại từ data/novels.json!');
+    }
+
+    function navigate(view, novelId = null, chapterId = null) {
+      state.view = view;
+      state.novelId = novelId;
+      state.chapterId = chapterId;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      render();
+    }
+
+    function coverHtml(novel) {
+      if (novel.cover) {
+        return `<div class="cover-box"><img src="${novel.cover}" alt="${escapeHtml(novel.title)}" /></div>`;
+      }
+      return `<div class="cover-box">${escapeHtml(novel.title.slice(0, 28))}</div>`;
+    }
+
+    function escapeHtml(str = '') {
+      return String(str).replace(/[&<>"']/g, s => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[s]));
+    }
+
+    function renderBrand() {
+      document.getElementById('headerBrandName').textContent = appData.brand?.name || 'Tiệm Chữ Đêm';
+      document.getElementById('headerBrandSlogan').textContent = appData.brand?.slogan || 'Đọc chậm, dịch kỹ';
+      document.getElementById('footerBrandName').textContent = appData.brand?.name || 'Tiệm Chữ Đêm';
+      document.title = `${appData.brand?.name || 'Tiệm Chữ Đêm'} — ${appData.brand?.slogan || 'Đọc chậm, dịch kỹ'}`;
+      const links = [];
+      if (appData.brand?.discord) links.push(`<a href="${escapeHtml(appData.brand.discord)}" target="_blank">Discord</a>`);
+      if (appData.brand?.donate) links.push(`<a href="${escapeHtml(appData.brand.donate)}" target="_blank">Ủng hộ</a>`);
+      document.getElementById('footerLinks').innerHTML = links.join(' · ');
+    }
+
+    function renderHome() {
+      const genres = ['Tất cả', ...new Set(appData.novels.flatMap(n => n.genres || []))];
+      const q = state.search.trim().toLowerCase();
+      const filtered = appData.novels.filter(n => {
+        const matchGenre = state.genre === 'Tất cả' || (n.genres || []).includes(state.genre);
+        const matchQ = !q || n.title.toLowerCase().includes(q) || (n.genres || []).join(' ').toLowerCase().includes(q);
+        return matchGenre && matchQ;
+      });
+      const hero = filtered[0] || appData.novels[0];
+      const ranked = [...appData.novels].sort((a, b) => (b.views || 0) - (a.views || 0)).slice(0, 5);
+
+      return `
+        ${hero ? `
+          <section class="hero">
+            <div>
+              <span class="pill">${escapeHtml(hero.status || 'Ongoing')}</span>
+              <h1>${escapeHtml(hero.title)}</h1>
+              <p>${escapeHtml(hero.summary || '')}</p>
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                ${hero.chapters?.[0] ? `<button class="btn btn-accent" onclick="navigate('reader','${hero.id}','${hero.chapters[0].id}')">Đọc ngay</button>` : ''}
+                <button class="btn" onclick="navigate('detail','${hero.id}')">Mục lục (${hero.chapters?.length || 0} chương)</button>
+              </div>
+            </div>
+            ${hero.cover ? `<img class="hero-cover" src="${hero.cover}" alt="${escapeHtml(hero.title)}" />` : `<div class="hero-cover" style="display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-family:'Lora',serif;font-size:20px;">${escapeHtml(hero.title)}</div>`}
+          </section>
+        ` : ''}
+
+        <div class="section-head">
+          <h2>Cập nhật mới nhất</h2>
+          <div class="chips">
+            ${genres.map(g => `<button class="chip ${state.genre === g ? 'active' : ''}" onclick="state.genre='${escapeHtml(g)}';render();">${escapeHtml(g)}</button>`).join('')}
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            ${filtered.length ? filtered.map(n => `
+              <div class="novel-card" onclick="navigate('detail','${n.id}')">
+                ${coverHtml(n)}
+                <div style="flex:1;min-width:0;">
+                  <div class="novel-title">${escapeHtml(n.title)}</div>
+                  <div class="novel-meta">
+                    <span>★ ${n.rating || 5.0}</span>
+                    <span>${n.views || 0} lượt xem</span>
+                    <span>${(n.genres || []).join(', ')}</span>
+                  </div>
+                  <div style="font-size:13px;color:var(--muted);">${escapeHtml((n.summary || '').slice(0, 120))}</div>
+                  <div class="chapter-links" onclick="event.stopPropagation()">
+                    ${(n.chapters || []).slice(-3).reverse().map(ch => `
+                      <button class="ch-pill" onclick="navigate('reader','${n.id}','${ch.id}')">${escapeHtml(ch.title)}</button>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+            `).join('') : `<div class="panel">Chưa có truyện phù hợp.</div>`}
+          </div>
+
+          <aside>
+            <div class="panel">
+              <h3 style="margin:0 0 8px;font-family:'Lora',serif;">Lịch ra chương</h3>
+              <div style="font-size:13px;color:var(--muted);">${escapeHtml(appData.brand?.schedule || '')}</div>
+            </div>
+            <div class="panel">
+              <h3 style="margin:0 0 10px;font-family:'Lora',serif;">Bảng xếp hạng</h3>
+              ${ranked.map((n, i) => `
+                <div class="rank-row" onclick="navigate('detail','${n.id}')">
+                  <div class="rank-num">0${i + 1}</div>
+                  <div>
+                    <div style="font-weight:600;font-size:14px;">${escapeHtml(n.title)}</div>
+                    <div style="font-size:12px;color:var(--muted);">${n.views || 0} lượt xem</div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </aside>
+        </div>
+      `;
+    }
+
+    function renderDetail() {
+      const n = appData.novels.find(x => x.id === state.novelId);
+      if (!n) return renderHome();
+      return `
+        <div style="margin-top:20px;">
+          <button class="btn" onclick="navigate('home')">← Trang chủ</button>
+          <div class="panel" style="margin-top:14px;display:flex;gap:18px;flex-wrap:wrap;">
+            ${coverHtml(n)}
+            <div style="flex:1;min-width:240px;">
+              <span class="pill">${escapeHtml(n.status || 'Ongoing')}</span>
+              <h1 style="font-family:'Lora',serif;margin:8px 0;">${escapeHtml(n.title)}</h1>
+              <p style="color:var(--muted);">${escapeHtml(n.summary || '')}</p>
+            </div>
+          </div>
+          <div class="panel">
+            <h3 style="margin:0 0 12px;font-family:'Lora',serif;">Danh sách chương (${n.chapters?.length || 0})</h3>
+            ${(n.chapters || []).map(ch => `
+              <div style="padding:10px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+                <a href="javascript:void(0)" onclick="navigate('reader','${n.id}','${ch.id}')">${escapeHtml(ch.title)}</a>
+                <button class="btn" onclick="navigate('reader','${n.id}','${ch.id}')">Đọc</button>
+              </div>
+            `).join('') || '<div style="color:var(--muted);">Chưa có chương nào.</div>'}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderReader() {
+      const n = appData.novels.find(x => x.id === state.novelId);
+      const ch = n?.chapters?.find(c => c.id === state.chapterId) || n?.chapters?.[0];
+      if (!n || !ch) return renderHome();
+      n.views = (n.views || 0) + 1;
+      saveLocal();
+
+      const idx = n.chapters.findIndex(c => c.id === ch.id);
+      const prev = idx > 0 ? n.chapters[idx - 1] : null;
+      const next = idx < n.chapters.length - 1 ? n.chapters[idx + 1] : null;
+
+      return `
+        <div style="margin-top:20px;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;">
+            <button class="btn" onclick="navigate('detail','${n.id}')">← ${escapeHtml(n.title)}</button>
+            <div style="display:flex;gap:8px;">
+              ${prev ? `<button class="btn" onclick="navigate('reader','${n.id}','${prev.id}')">Chương trước</button>` : ''}
+              ${next ? `<button class="btn btn-accent" onclick="navigate('reader','${n.id}','${next.id}')">Chương sau</button>` : ''}
+            </div>
+          </div>
+
+          <div class="reader-controls">
+            <span>Nền:</span>
+            <button class="chip" onclick="setReaderTheme('#12151b','#e8e3da')">Đêm</button>
+            <button class="chip" onclick="setReaderTheme('#f3ead8','#2b241b')">Giấy ấm</button>
+            <button class="chip" onclick="setReaderTheme('#ffffff','#1b1e23')">Sáng</button>
+            <span>Cỡ chữ:</span>
+            <button class="chip" onclick="state.reader.size=Math.max(14,state.reader.size-2);render();">A-</button>
+            <button class="chip" onclick="state.reader.size=Math.min(28,state.reader.size+2);render();">A+</button>
+          </div>
+
+          <article class="reader-box" id="readerBox" style="--reader-bg:${state.reader.bg};--reader-text:${state.reader.text};--reader-size:${state.reader.size}px;">
+            <h1 style="font-size:1.35em;margin-top:0;">${escapeHtml(ch.title)}</h1>
+            ${escapeHtml(ch.content || '')}
+          </article>
+        </div>
+      `;
+    }
+
+    function setReaderTheme(bg, text) {
+      state.reader.bg = bg;
+      state.reader.text = text;
+      render();
+    }
+
+    function renderAdmin() {
+      const editing = appData.novels.find(n => n.id === state.editNovelId) || null;
+      const srcText = state.dataSource === 'local'
+        ? 'Đang dùng: Bản nháp localStorage'
+        : state.dataSource === 'repo'
+          ? 'Đang dùng: data/novels.json'
+          : 'Đang dùng: Dữ liệu mặc định';
+
+      return `
+        <div style="margin-top:20px;">
+          <div class="panel" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;">
+            <div>
+              <h2 style="margin:0;font-family:'Lora',serif;">Admin CMS — Tiệm Chữ Đêm</h2>
+              <div class="badge-src">${srcText}</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-accent" onclick="exportNovelsJson()">Xuất novels.json</button>
+              <button class="btn" onclick="resetToRepoData()">Khôi phục từ Repo</button>
+            </div>
+          </div>
+
+          <div class="tabs">
+            <button class="chip ${state.adminTab === 'novels' ? 'active' : ''}" onclick="state.adminTab='novels';render();">Truyện</button>
+            <button class="chip ${state.adminTab === 'chapters' ? 'active' : ''}" onclick="state.adminTab='chapters';render();">Đăng chương</button>
+            <button class="chip ${state.adminTab === 'brand' ? 'active' : ''}" onclick="state.adminTab='brand';render();">Thương hiệu</button>
+          </div>
+
+          ${state.adminTab === 'novels' ? `
+            <form class="panel" onsubmit="saveNovel(event)">
+              <h3 style="margin-top:0;">${editing ? 'Sửa truyện' : 'Thêm truyện mới'}</h3>
+              <div class="form-grid">
+                <div><label>Tên truyện</label><input type="text" id="nTitle" required value="${escapeHtml(editing?.title || '')}" /></div>
+                <div><label>Trạng thái</label>
+                  <select id="nStatus">
+                    <option ${editing?.status === 'Ongoing' ? 'selected' : ''}>Ongoing</option>
+                    <option ${editing?.status === 'Completed' ? 'selected' : ''}>Completed</option>
+                    <option ${editing?.status === 'Hiatus' ? 'selected' : ''}>Hiatus</option>
+                  </select>
+                </div>
+                <div><label>Thể loại (cách nhau dấu phẩy)</label><input type="text" id="nGenres" value="${escapeHtml((editing?.genres || ['Tâm lý']).join(', '))}" /></div>
+                <div><label>Link ảnh bìa (tùy chọn)</label><input type="url" id="nCover" value="${escapeHtml(editing?.cover || '')}" /></div>
+              </div>
+              <div style="margin-top:12px;"><label>Tóm tắt</label><textarea id="nSummary">${escapeHtml(editing?.summary || '')}</textarea></div>
+              <div style="margin-top:12px;display:flex;gap:8px;">
+                <button class="btn btn-accent" type="submit">Lưu truyện</button>
+                ${editing ? `<button class="btn" type="button" onclick="state.editNovelId=null;render();">Hủy</button>` : ''}
+              </div>
+            </form>
+
+            <div class="panel">
+              <h3 style="margin-top:0;">Danh sách truyện</h3>
+              ${appData.novels.map(n => `
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);gap:8px;">
+                  <div><strong>${escapeHtml(n.title)}</strong> <span style="color:var(--muted);font-size:12px;">(${n.chapters?.length || 0} chương)</span></div>
+                  <div style="display:flex;gap:6px;">
+                    <button class="btn" onclick="state.editNovelId='${n.id}';render();">Sửa</button>
+                    <button class="btn btn-danger" onclick="deleteNovel('${n.id}')">Xóa</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          ${state.adminTab === 'chapters' ? `
+            <form class="panel" onsubmit="addChapter(event)">
+              <h3 style="margin-top:0;">Đăng chương dịch mới</h3>
+              <div class="form-grid">
+                <div><label>Chọn truyện</label>
+                  <select id="cNovelId">
+                    ${appData.novels.map(n => `<option value="${n.id}">${escapeHtml(n.title)}</option>`).join('')}
+                  </select>
+                </div>
+                <div><label>Tên chương</label><input type="text" id="cTitle" required placeholder="VD: Chương 2: Đêm không ngủ" /></div>
+              </div>
+              <div style="margin-top:12px;"><label>Nội dung chương</label><textarea id="cContent" style="min-height:200px;" required></textarea></div>
+              <div style="margin-top:12px;"><button class="btn btn-accent" type="submit">Thêm chương</button></div>
+            </form>
+          ` : ''}
+
+          ${state.adminTab === 'brand' ? `
+            <form class="panel" onsubmit="saveBrand(event)">
+              <h3 style="margin-top:0;">Tuỳ chỉnh thương hiệu</h3>
+              <div class="form-grid">
+                <div><label>Tên web</label><input type="text" id="bName" value="${escapeHtml(appData.brand.name || '')}" /></div>
+                <div><label>Slogan</label><input type="text" id="bSlogan" value="${escapeHtml(appData.brand.slogan || '')}" /></div>
+                <div><label>Link Discord</label><input type="url" id="bDiscord" value="${escapeHtml(appData.brand.discord || '')}" /></div>
+                <div><label>Link Donate / MoMo</label><input type="url" id="bDonate" value="${escapeHtml(appData.brand.donate || '')}" /></div>
+              </div>
+              <div style="margin-top:12px;"><label>Lịch ra chương</label><input type="text" id="bSchedule" value="${escapeHtml(appData.brand.schedule || '')}" /></div>
+              <div style="margin-top:12px;"><button class="btn btn-accent" type="submit">Lưu thương hiệu</button></div>
+            </form>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function saveNovel(e) {
+      e.preventDefault();
+      const title = document.getElementById('nTitle').value.trim();
+      const status = document.getElementById('nStatus').value;
+      const genres = document.getElementById('nGenres').value.split(',').map(s => s.trim()).filter(Boolean);
+      const cover = document.getElementById('nCover').value.trim();
+      const summary = document.getElementById('nSummary').value.trim();
+
+      if (state.editNovelId) {
+        const n = appData.novels.find(x => x.id === state.editNovelId);
+        if (n) Object.assign(n, { title, status, genres, cover, summary, updatedAt: new Date().toISOString() });
+        state.editNovelId = null;
+      } else {
+        appData.novels.unshift({
+          id: 'novel-' + Date.now(),
+          title, status, genres, cover, summary,
+          rating: 5.0, views: 0, chapters: [],
+          updatedAt: new Date().toISOString()
+        });
+      }
+      state.dataSource = 'local';
+      saveLocal();
+      render();
+    }
+
+    function deleteNovel(id) {
+      if (!confirm('Xóa truyện này?')) return;
+      appData.novels = appData.novels.filter(n => n.id !== id);
+      state.dataSource = 'local';
+      saveLocal();
+      render();
+    }
+
+    function addChapter(e) {
+      e.preventDefault();
+      const novelId = document.getElementById('cNovelId').value;
+      const title = document.getElementById('cTitle').value.trim();
+      const content = document.getElementById('cContent').value;
+      const n = appData.novels.find(x => x.id === novelId);
+      if (!n) return;
+      n.chapters = n.chapters || [];
+      n.chapters.push({ id: 'ch-' + Date.now(), title, content, publishedAt: new Date().toISOString() });
+      n.updatedAt = new Date().toISOString();
+      state.dataSource = 'local';
+      saveLocal();
+      alert('Đã thêm chương!');
+      render();
+    }
+
+    function saveBrand(e) {
+      e.preventDefault();
+      appData.brand = {
+        name: document.getElementById('bName').value.trim(),
+        slogan: document.getElementById('bSlogan').value.trim(),
+        discord: document.getElementById('bDiscord').value.trim(),
+        donate: document.getElementById('bDonate').value.trim(),
+        schedule: document.getElementById('bSchedule').value.trim()
+      };
+      state.dataSource = 'local';
+      saveLocal();
+      renderBrand();
+      alert('Đã lưu thương hiệu!');
+    }
+
+    function render() {
+      renderBrand();
+      const app = document.getElementById('app');
+      if (state.view === 'detail') app.innerHTML = renderDetail();
+      else if (state.view === 'reader') app.innerHTML = renderReader();
+      else if (state.view === 'admin') app.innerHTML = renderAdmin();
+      else app.innerHTML = renderHome();
+    }
+
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = h > 0 ? (window.scrollY / h) * 100 : 0;
+      document.getElementById('progressBar').style.width = `${Math.min(100, Math.max(0, pct))}%`;
+    });
+
+    (async () => {
+      await loadAppData(false);
+      render();
+    })();
+  </script>
+</body>
+</html>
