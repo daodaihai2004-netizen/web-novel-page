@@ -385,8 +385,29 @@
         themeDark: 'Đêm',
         themeSepia: 'Giấy ấm',
         themeLight: 'Sáng',
+        sidebarNote: 'Dữ liệu lưu tự động trên trình duyệt (localStorage)',
         reportBtn: 'Báo lỗi',
         donateBtn: 'Ủng hộ',
+        footerTagline: 'Đọc chậm, dịch kỹ',
+        featured: 'Nổi bật',
+        readNow: 'Đọc ngay',
+        details: 'Chi tiết',
+        seeAll: 'Xem tất cả →',
+        subscribeTitle: 'Nhận tin chương mới & đồng hành cùng Tiệm',
+        subscribeDesc: 'Tham gia góc trò chuyện hoặc mời nhóm dịch một tách trà đêm.',
+        emailPlaceholder: 'Email của bạn...',
+        subscribeBtn: 'Đăng ký',
+        latestUpdates: 'Cập nhật mới nhất',
+        libraryLink: 'Kho truyện →',
+        rankingTitle: 'Bảng Xếp Hạng',
+        rankWeek: 'Tuần',
+        rankMonth: 'Tháng',
+        rankAll: 'Tất cả',
+        scheduleTitle: 'Lịch ra chương',
+        chaptersUnit: 'chương',
+        allLibraryTitle: 'Kho truyện',
+        bookmarksTitle: 'Tủ sách theo dõi',
+        historyTitle: 'Lịch sử đọc gần đây',
         langSwitchLabel: 'EN'
       },
       en: {
@@ -402,8 +423,29 @@
         themeDark: 'Dark',
         themeSepia: 'Sepia',
         themeLight: 'Light',
+        sidebarNote: 'Data is saved locally in your browser (localStorage)',
         reportBtn: 'Report',
         donateBtn: 'Donate',
+        footerTagline: 'Read slowly, translated with care',
+        featured: 'Featured',
+        readNow: 'Read Now',
+        details: 'Details',
+        seeAll: 'See all →',
+        subscribeTitle: 'Get new chapter alerts & support the shop',
+        subscribeDesc: 'Join our chat or buy the translation team a cup of midnight tea.',
+        emailPlaceholder: 'Your email...',
+        subscribeBtn: 'Subscribe',
+        latestUpdates: 'Latest Updates',
+        libraryLink: 'Library →',
+        rankingTitle: 'Top Rankings',
+        rankWeek: 'Week',
+        rankMonth: 'Month',
+        rankAll: 'All',
+        scheduleTitle: 'Release Schedule',
+        chaptersUnit: 'chapters',
+        allLibraryTitle: 'Library',
+        bookmarksTitle: 'Bookmarks',
+        historyTitle: 'Reading History',
         langSwitchLabel: 'VI'
       }
     };
@@ -446,6 +488,21 @@
 
       const donateBtn = document.querySelector(`footer button[onclick="openDonateModal()"]`);
       if (donateBtn) donateBtn.innerHTML = `<i class="fa-solid fa-mug-hot text-ink-amber"></i> ${t('donateBtn')}`;
+      const footerTagline = document.getElementById('footer-brand-tagline');
+      if (footerTagline) footerTagline.textContent = currentLang === 'en' ? t('footerTagline') : (appData.settings.tagline || t('footerTagline'));
+
+      const themeTitle = document.querySelector('#sidebar-drawer .text-\\[11px\\]');
+      if (themeTitle) themeTitle.textContent = t('themeTitle');
+
+      const btnDark = document.getElementById('theme-btn-dark');
+      if (btnDark) btnDark.innerHTML = `<i class="fa-solid fa-moon text-ink-amber"></i> ${t('themeDark')}`;
+      const btnSepia = document.getElementById('theme-btn-sepia');
+      if (btnSepia) btnSepia.innerHTML = `<i class="fa-solid fa-feather text-ink-terra"></i> ${t('themeSepia')}`;
+      const btnLight = document.getElementById('theme-btn-light');
+      if (btnLight) btnLight.innerHTML = `<i class="fa-solid fa-sun text-amber-500"></i> ${t('themeLight')}`;
+
+      const sidebarNote = document.querySelector('#sidebar-drawer > div:last-child');
+      if (sidebarNote) sidebarNote.textContent = t('sidebarNote');
     }
 
     function toggleLang() {
@@ -1101,7 +1158,7 @@
                 <div class="space-y-3">
                   <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
                     <span class="px-2.5 py-0.5 rounded-full bg-ink-amber/15 border border-ink-amber/30 text-ink-amber text-[11px] font-bold tracking-wide uppercase">
-                      Nổi bật • ${escapeHtml(hero.status)}
+                      ${t('featured') • ${escapeHtml(hero.status)}
                     </span>
                     <span class="text-xs text-ink-muted font-medium">
                       <i class="fa-solid fa-star text-ink-amber mr-1"></i>${Number(hero.rating || 5).toFixed(1)} (${hero.ratingCount || 1})
@@ -1123,7 +1180,7 @@
                   <div class="flex flex-wrap items-center justify-center gap-2.5">
                     ${heroFirstCh
                       ? `<button onclick="navigate('reader', '${hero.id}', '${heroFirstCh.id}')" class="px-5 py-2.5 rounded-xl bg-ink-amber hover:bg-ink-amberHover text-[#14110c] font-bold text-sm transition flex items-center gap-2 shadow-lg">
-                          <i class="fa-solid fa-book-open"></i> Đọc ngay
+                          <i class="fa-solid fa-book-open"></i> ${t('readNow')}
                         </button>`
                       : ''
                     }
