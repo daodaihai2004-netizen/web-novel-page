@@ -258,6 +258,9 @@
           <i class="fa-solid fa-book-open-reader text-[11px]"></i>
           <span>Tiếp tục đọc</span>
         </button>
+        <button id="lang-btn" onclick="toggleLang()" class="h-10 px-3 rounded-xl bg-ink-elevated border border-ink-border text-xs font-bold hover:border-ink-amber/50 transition" aria-label="Đổi ngôn ngữ">
+          EN
+        </button>
         <button onclick="toggleSidebar(true)" class="w-10 h-10 rounded-xl bg-ink-elevated border border-ink-border flex items-center justify-center hover:border-ink-amber/50 transition" aria-label="Mở menu">
           <i class="fa-solid fa-bars-staggered text-base"></i>
         </button>
@@ -365,6 +368,92 @@
     const BOOKMARKS_KEY = 'tiemchudem_bookmarks_v2';
     const HISTORY_KEY = 'tiemchudem_history_v2';
     const THEME_KEY = 'tiemchudem_theme_v2';
+    const LANG_KEY = 'tiemchudem_lang_v2';
+    let currentLang = localStorage.getItem(LANG_KEY) || 'vi';
+
+    const I18N = {
+      vi: {
+        searchPlaceholder: 'Tìm tên truyện, tác giả, thể loại...',
+        continueRead: 'Tiếp tục đọc',
+        navHome: 'Trang chủ',
+        navNovels: 'Kho truyện',
+        navBookmarks: 'Tủ sách theo dõi',
+        navHistory: 'Lịch sử đọc',
+        navAdmin: 'Quản lý truyện (Admin)',
+        navContact: 'Liên hệ & Báo lỗi',
+        themeTitle: 'Chế độ đọc & nền',
+        themeDark: 'Đêm',
+        themeSepia: 'Giấy ấm',
+        themeLight: 'Sáng',
+        reportBtn: 'Báo lỗi',
+        donateBtn: 'Ủng hộ',
+        langSwitchLabel: 'EN'
+      },
+      en: {
+        searchPlaceholder: 'Search novels, authors, genres...',
+        continueRead: 'Continue',
+        navHome: 'Home',
+        navNovels: 'Library',
+        navBookmarks: 'Bookmarks',
+        navHistory: 'History',
+        navAdmin: 'Manage Novels (Admin)',
+        navContact: 'Contact & Report',
+        themeTitle: 'Reading theme',
+        themeDark: 'Dark',
+        themeSepia: 'Sepia',
+        themeLight: 'Light',
+        reportBtn: 'Report',
+        donateBtn: 'Donate',
+        langSwitchLabel: 'VI'
+      }
+    };
+
+    function t(key) {
+      return I18N[currentLang]?.[key] || I18N.vi[key] || key;
+    }
+
+    function applyLanguageUI() {
+      document.documentElement.lang = currentLang;
+
+      const langBtn = document.getElementById('lang-btn');
+      if (langBtn) langBtn.textContent = t('langSwitchLabel');
+
+      const searchInput = document.getElementById('global-search-input');
+      if (searchInput) searchInput.placeholder = t('searchPlaceholder');
+
+      const continueSpan = document.querySelector('#header-continue-btn span');
+      if (continueSpan) continueSpan.textContent = t('continueRead');
+
+      // Cập nhật chữ trong menu trượt (Sidebar)
+      const navMap = [
+        ["navigate('home')", 'navHome'],
+        ["navigate('novels')", 'navNovels'],
+        ["navigate('bookmarks')", 'navBookmarks'],
+        ["navigate('history')", 'navHistory'],
+        ["navigate('admin')", 'navAdmin'],
+        ["openInfoModal('Liên hệ & Góp ý')", 'navContact']
+      ];
+      navMap.forEach(([match, key]) => {
+        const btn = document.querySelector(`aside nav button[onclick*="${match}"]`);
+        if (btn) {
+          const icon = btn.querySelector('i');
+          if (icon) btn.innerHTML = `${icon.outerHTML} ${t(key)}`;
+        }
+      });
+
+      const reportBtn = document.querySelector(`footer button[onclick*="openInfoModal"]`);
+      if (reportBtn) reportBtn.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> ${t('reportBtn')}`;
+
+      const donateBtn = document.querySelector(`footer button[onclick="openDonateModal()"]`);
+      if (donateBtn) donateBtn.innerHTML = `<i class="fa-solid fa-mug-hot text-ink-amber"></i> ${t('donateBtn')}`;
+    }
+
+    function toggleLang() {
+      currentLang = currentLang === 'vi' ? 'en' : 'vi';
+      localStorage.setItem(LANG_KEY, currentLang);
+      applyLanguageUI();
+      renderApp();
+    }
 
     const MOOD_FILTERS = ['Tất cả', 'Tâm lý', 'Bí ẩn', 'Đời thường', 'Hồi quy', 'Drama', 'Fantasy'];
 
@@ -607,6 +696,8 @@
       const donateInfo = document.getElementById('donate-modal-info');
       if (donateInfo) donateInfo.textContent = s.donateInfo;
       updateHeaderContinueButton();
+    updateHeaderContinueButton();
+      applyLanguageUI();
     }
 
     function updateHeaderContinueButton() {
