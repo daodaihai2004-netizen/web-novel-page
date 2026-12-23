@@ -1971,7 +1971,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'tiem-chu-dem-backup.json';
+      a.download = 'novels.json';
       a.click();
       URL.revokeObjectURL(url);
       showToast('Đã tải xuống file sao lưu JSON!', 'success');
@@ -2004,9 +2004,34 @@
 
     // Khởi chạy ứng dụng
     window.onload = function () {
-      initTheme();
-      applyBrandIdentity();
-      renderApp();
+      async function loadRepoData(forceRefresh = false) {
+   try {
+     const res = await fetch(`./data/novels.json?t=${Date.now()}`, { cache: 'no-store' });
+     if (!res.ok) throw new Error('Không tìm thấy novels.json');
+     const repoData = await res.json();
+     if (repoData && Array.isArray(repoData.novels)) {
+       // Nếu chưa có bản nháp trên máy hoặc bấm đồng bộ lại thì lấy bản từ GitHub
+       if (forceRefresh || !localStorage.getItem(STORAGE_KEY)) {
+         appData = {
+           settings: { ...DEFAULT_SETTINGS, ...(repoData.settings || {}) },
+           novels: repoData.novels
+         };
+         saveData();
+       }
+     }
+   } catch (e) {
+     console.log('Chưa có data/novels.json, dùng dữ liệu hiện tại.');
+   }
+ }
+
+ // Khởi chạy ứng dụng
+ window.onload = async function () {
+   initTheme();
+   applyBrandIdentity();
+   renderApp();
+   await loadRepoData(false);
+   applyBrandIdentity();
+   renderApp();
     };
   </script>
 </body>
