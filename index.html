@@ -197,6 +197,7 @@
         </div>
       </div>
       <input class="search-box" id="searchInput" type="text" placeholder="Tìm tên truyện, thể loại..." oninput="state.search = this.value; render();" />
+      <button class="btn" id="langBtn" onclick="toggleLang()">EN</button>
       <button class="btn" onclick="toggleTheme()">Sáng/Tối</button>
       <button class="btn btn-accent" onclick="navigate('admin')">Admin CMS</button>
     </div>
@@ -247,16 +248,94 @@
     };
 
     const state = {
+      const state = {
       view: 'home',
       novelId: null,
       chapterId: null,
       genre: 'Tất cả',
       rankPeriod: 'TOTAL',
       search: '',
+      lang: localStorage.getItem('tcd_lang') || 'vi',
       adminTab: 'novels',
       editNovelId: null,
       dataSource: 'default',
       reader: { bg: '#12151b', text: '#e8e3da', size: 18, serif: true }
+    };
+
+    const I18N = {
+      vi: {
+        searchPlaceholder: 'Tìm tên truyện, thể loại...',
+        themeBtn: 'Sáng/Tối',
+        adminBtn: 'Admin CMS',
+        readNow: 'Đọc ngay',
+        toc: 'Mục lục',
+        chaptersUnit: 'chương',
+        latestUpdates: 'Cập nhật mới nhất',
+        allGenres: 'Tất cả',
+        scheduleTitle: 'Lịch ra chương',
+        rankingTitle: 'Bảng xếp hạng',
+        views: 'lượt xem',
+        noMatch: 'Chưa có truyện phù hợp.',
+        backHome: '← Trang chủ',
+        chapterList: 'Danh sách chương',
+        readBtn: 'Đọc',
+        noChapters: 'Chưa có chương nào.',
+        prevCh: 'Chương trước',
+        nextCh: 'Chương sau',
+        readerBg: 'Nền:',
+        bgNight: 'Đêm',
+        bgWarm: 'Giấy ấm',
+        bgLight: 'Sáng',
+        fontSize: 'Cỡ chữ:',
+        exportJson: 'Xuất novels.json',
+        resetRepo: 'Khôi phục từ Repo',
+        tabNovels: 'Truyện',
+        tabChapters: 'Đăng chương',
+        tabBrand: 'Thương hiệu',
+        langSwitchLabel: 'EN'
+      },
+      en: {
+        searchPlaceholder: 'Search novels, genres...',
+        themeBtn: 'Theme',
+        adminBtn: 'Admin CMS',
+        readNow: 'Read Now',
+        toc: 'Table of Contents',
+        chaptersUnit: 'chapters',
+        latestUpdates: 'Latest Updates',
+        allGenres: 'All',
+        scheduleTitle: 'Release Schedule',
+        rankingTitle: 'Popular Ranking',
+        views: 'views',
+        noMatch: 'No matching novels found.',
+        backHome: '← Home',
+        chapterList: 'Chapters',
+        readBtn: 'Read',
+        noChapters: 'No chapters yet.',
+        prevCh: 'Previous',
+        nextCh: 'Next',
+        readerBg: 'Bg:',
+        bgNight: 'Dark',
+        bgWarm: 'Sepia',
+        bgLight: 'Light',
+        fontSize: 'Size:',
+        exportJson: 'Export novels.json',
+        resetRepo: 'Reset from Repo',
+        tabNovels: 'Novels',
+        tabChapters: 'Add Chapter',
+        tabBrand: 'Brand',
+        langSwitchLabel: 'VI'
+      }
+    };
+
+    function t(key) {
+      return I18N[state.lang]?.[key] || I18N.vi[key] || key;
+    }
+
+    function toggleLang() {
+      state.lang = state.lang === 'vi' ? 'en' : 'vi';
+      localStorage.setItem('tcd_lang', state.lang);
+      document.documentElement.lang = state.lang;
+      render();
     };
 
     let appData = structuredClone(DEFAULT_DATA);
@@ -339,6 +418,16 @@
       if (appData.brand?.discord) links.push(`<a href="${escapeHtml(appData.brand.discord)}" target="_blank">Discord</a>`);
       if (appData.brand?.donate) links.push(`<a href="${escapeHtml(appData.brand.donate)}" target="_blank">Ủng hộ</a>`);
       document.getElementById('footerLinks').innerHTML = links.join(' · ');
+      const searchInput = document.getElementById('searchInput');
+   if (searchInput) searchInput.placeholder = t('searchPlaceholder');
+
+   const langBtn = document.getElementById('langBtn');
+   if (langBtn) langBtn.textContent = t('langSwitchLabel');
+
+   const themeBtn = document.querySelector('button[onclick="toggleTheme()"]');
+   if (themeBtn) themeBtn.textContent = t('themeBtn');
+      const adminBtn = document.querySelector('button[onclick="navigate(\'admin\')"]');
+   if (adminBtn) adminBtn.textContent = t('adminBtn');
     }
 
     function renderHome() {
